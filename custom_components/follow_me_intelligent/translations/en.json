@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a head (Follow Me Intelligent)",
+        "description": "Creates a Follow Me sensor that automatically corrects heat pump droop in cold weather. Then use this sensor in your Follow Me blueprint.",
+        "data": {
+          "name": "Name (e.g. Main floor)",
+          "temp_sensor": "Room temperature sensor",
+          "climate_entity": "Head (climate entity, to read the setpoint)",
+          "outdoor_sensor": "Outdoor temperature (optional)",
+          "profile": "Correction strength"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This head is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "outdoor_sensor": "Outdoor temperature (optional)",
+          "profile": "Correction strength",
+          "period_min": "Minutes between adjustments",
+          "ext_ref": "Outdoor compensation below",
+          "rise_rate": "Pause when room rises faster than",
+          "stop_margin": "Only stop when the room exceeds the setpoint by",
+          "stop_delay_min": "… for at least",
+          "push_hold_min": "Minimum push duration",
+          "extra_entities": "Extra sensors to record",
+          "data_log": "Write data log (CSV)"
+        }
+      },
+      "expert": {
+        "title": "Expert settings",
+        "data": {
+          "kp": "kp",
+          "ki": "ki",
+          "k_ext": "k_ext",
+          "bias_max": "Maximum bias",
+          "acc_max": "Maximum accumulated error"
+        }
+      }
+    }
+  },
+  "selector": {
+    "profile": {
+      "options": {
+        "leger": "Light (max 2 °C)",
+        "moyen": "Medium (max 3 °C)",
+        "fort": "Strong (max 3 °C, faster)",
+        "expert": "Expert",
+        "paliers": "Steps (simple table)"
+      }
+    }
+  }
+}

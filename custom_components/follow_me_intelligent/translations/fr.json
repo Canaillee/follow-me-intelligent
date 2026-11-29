@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter une tête (Follow Me intelligent)",
+        "description": "Crée un capteur Follow Me qui corrige automatiquement la dérive de la thermopompe par temps froid. Mets ensuite ce capteur dans ton blueprint Follow Me.",
+        "data": {
+          "name": "Nom (ex. RDC, Étage)",
+          "temp_sensor": "Capteur de température de la pièce",
+          "climate_entity": "Tête (entité climate, pour lire la consigne)",
+          "outdoor_sensor": "Température extérieure (facultatif)",
+          "profile": "Intensité de la correction"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Cette tête est déjà configurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages",
+        "data": {
+          "outdoor_sensor": "Température extérieure (facultatif)",
+          "profile": "Intensité de la correction",
+          "period_min": "Minutes entre deux ajustements",
+          "ext_ref": "Compensation extérieure à partir de",
+          "rise_rate": "Pause si la pièce monte de plus de",
+          "stop_margin": "Arrêter seulement si la pièce dépasse la consigne de",
+          "stop_delay_min": "… pendant au moins",
+          "push_hold_min": "Durée minimale d'une poussée",
+          "extra_entities": "Capteurs supplémentaires à enregistrer",
+          "data_log": "Écrire le journal de données (CSV)"
+        },
+        "data_description": {
+          "ext_ref": "Sous cette température extérieure, un petit biais est ajouté d'avance.",
+          "rise_rate": "Évite le dépassement quand la thermopompe a déjà repris.",
+          "stop_margin": "La Midea s'arrête complètement quand elle reçoit consigne + 1, et ne repart qu'à consigne − 2. On évite donc de l'arrêter pour rien.",
+          "push_hold_min": "Une poussée (consigne − 3) est maintenue au moins ce temps, ou jusqu'à consigne − 0,3. 0 = désactivé.",
+          "extra_entities": "Ex. fréquence du compresseur, la tête elle-même, serpentin, défi Hilo. Une colonne par capteur dans /config/follow_me_intelligent/."
+        }
+      },
+      "expert": {
+        "title": "Réglages expert",
+        "data": {
+          "kp": "kp : biais par °C d'écart actuel",
+          "ki": "ki : biais par °C·h d'écart accumulé",
+          "k_ext": "k_ext : biais par °C sous la référence extérieure",
+          "bias_max": "Biais maximal",
+          "acc_max": "Écart accumulé maximal"
+        }
+      }
+    }
+  },
+  "selector": {
+    "profile": {
+      "options": {
+        "leger": "Léger (max 2 °C)",
+        "moyen": "Moyen (max 3 °C)",
+        "fort": "Fort (max 3 °C, plus rapide)",
+        "expert": "Expert",
+        "paliers": "Paliers (simple : 21 → 21, 20 → 19, sous 20 → 18)"
+      }
+    }
+  }
+}

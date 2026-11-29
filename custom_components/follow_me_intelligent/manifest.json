@@ -1,0 +1,19 @@
+{
+  "domain": "follow_me_intelligent",
+  "name": "Follow Me Intelligent",
+  "after_dependencies": [
+    "persistent_notification"
+  ],
+  "codeowners": [
+    "@Canaillee"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/Canaillee/follow-me-intelligent",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Canaillee/follow-me-intelligent/issues",
+  "requirements": [],
+  "version": "1.6.0"
+}
