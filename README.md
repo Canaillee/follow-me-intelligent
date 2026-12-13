@@ -94,7 +94,7 @@ sa consigne et son mode de ventilation.
 
 ## Versions
 
-- **1.7.0** : l'arrêt n'a lieu que si la pièce monte encore ; si elle est stable ou redescend,
+- **1.7.0** : icône de l'intégration ; l'arrêt n'a lieu que si la pièce monte encore ; si elle est stable ou redescend,
   on garde la consigne (option, activée par défaut).
 - **1.6.0** : profil « Paliers » ; lien de téléchargement qui s'ouvre dans un nouvel onglet.
 - **1.5.0** : arrêt retardé, relance après arrêt, poussée maintenue ; journal de données CSV ;
