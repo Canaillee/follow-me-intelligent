@@ -29,6 +29,7 @@
           "rise_rate": "Pause si la pièce monte de plus de",
           "stop_margin": "Arrêter seulement si la pièce dépasse la consigne de",
           "stop_delay_min": "… pendant au moins",
+          "stop_only_if_rising": "… et seulement si la pièce monte encore",
           "push_hold_min": "Durée minimale d'une poussée",
           "extra_entities": "Capteurs supplémentaires à enregistrer",
           "data_log": "Écrire le journal de données (CSV)"
@@ -38,7 +39,8 @@
           "rise_rate": "Évite le dépassement quand la thermopompe a déjà repris.",
           "stop_margin": "La Midea s'arrête complètement quand elle reçoit consigne + 1, et ne repart qu'à consigne − 2. On évite donc de l'arrêter pour rien.",
           "push_hold_min": "Une poussée (consigne − 3) est maintenue au moins ce temps, ou jusqu'à consigne − 0,3. 0 = désactivé.",
-          "extra_entities": "Ex. fréquence du compresseur, la tête elle-même, serpentin, défi Hilo. Une colonne par capteur dans /config/follow_me_intelligent/."
+          "extra_entities": "Ex. fréquence du compresseur, la tête elle-même, serpentin, défi Hilo. Une colonne par capteur dans /config/follow_me_intelligent/.",
+          "stop_only_if_rising": "Sinon on garde la consigne : la pièce redescend d'elle-même, et le compresseur ne repart pas à sa vitesse minimale."
         }
       },
       "expert": {

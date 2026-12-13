@@ -35,6 +35,9 @@ from .const import (
     CONF_PUSH_HOLD,
     CONF_STOP_DELAY,
     CONF_STOP_MARGIN,
+    CONF_STOP_RISING,
+    DEFAULT_STOP_RISING,
+    STOP_RISE_MIN,
     DEFAULT_DATALOG,
     DEFAULT_PUSH_HOLD,
     DEFAULT_STOP_DELAY,
@@ -138,6 +141,7 @@ class FollowMeController:
         self.period = timedelta(minutes=int(cfg.get(CONF_PERIOD, DEFAULT_PERIOD)))
         self.params = get_params(cfg)
         self.paliers: bool = cfg.get(CONF_PROFILE) == PROFILE_PALIERS
+        self.stop_only_rising: bool = bool(cfg.get(CONF_STOP_RISING, DEFAULT_STOP_RISING))
 
         self._store: Store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self.bias: float = 0.0
@@ -174,6 +178,7 @@ class FollowMeController:
         self._rule_since: datetime | None = None
         self._push_level: int | None = None
         self._above_since: datetime | None = None
+        self._hold_logged = False  # « stable : on garde la consigne » déjà écrit
 
         # Journal de données
         self.extra_entities: list[str] = list(cfg.get(CONF_EXTRA) or [])
@@ -531,6 +536,31 @@ class FollowMeController:
         self._pending_msgs.append(message)
         self._row_events.append(message)
 
+    # ------------------------------------------------------------------ v1.7
+    @callback
+    def _stop_allowed(self, now: datetime, t: float, stop_ok: bool) -> bool:
+        """Le délai d'arrêt est écoulé : arrête-t-on vraiment ?
+
+        Avec l'option « arrêter seulement si la pièce monte encore », on garde
+        la consigne tant que la pièce est stable ou redescend (tendance sous
+        STOP_RISE_MIN °C/h, ou pas encore assez d'historique).
+        """
+        if self._above_since is None:
+            self._hold_logged = False
+        if not stop_ok:
+            return False
+        if not self.stop_only_rising:
+            return True
+        rate = self._rate(now)
+        if rate is not None and rate >= STOP_RISE_MIN:
+            self._hold_logged = False
+            return True
+        if not self._hold_logged:
+            trend = f" ({fmt(rate)} °C/h)" if rate is not None else ""
+            self._log(f"Pièce à {fmt(t)} mais stable{trend} : on garde la consigne")
+            self._hold_logged = True
+        return False
+
     # ------------------------------------------------------------------ règles v1.5
     @callback
     def _clear_rules(self) -> None:
@@ -571,6 +601,8 @@ class FollowMeController:
             and self._above_since is not None
             and now - self._above_since >= p.stop_delay
         )
+        if self.rule != "arret":
+            stop_ok = self._stop_allowed(now, t, stop_ok)
 
         # 1. Arrêt en cours
         if self.rule == "arret":
@@ -644,6 +676,8 @@ class FollowMeController:
         else:
             self._above_since = None
         stop_ok = self._above_since is not None and now - self._above_since >= p.stop_delay
+        if self.rule != "arret":
+            stop_ok = self._stop_allowed(now, t, stop_ok)
 
         # Arrêt
         if self.rule == "arret":

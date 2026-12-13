@@ -65,6 +65,7 @@ kp, ki et k_ext.
 |---|---|---|
 | Arrêter seulement si la pièce dépasse la consigne de | 1,0 °C | seuil d'envoi de consigne + 1 |
 | … pendant au moins | 20 min | délai avant l'arrêt |
+| … et seulement si la pièce monte encore | activé | sinon on garde la consigne (tendance sous 0,3 °C/h) |
 | Capteurs supplémentaires | — | enregistrés dans le journal de données |
 | Journal de données | activé | CSV toutes les 5 minutes |
 | Pause si la pièce monte de plus de | 0,6 °C/h | profils PI seulement |
@@ -93,6 +94,8 @@ sa consigne et son mode de ventilation.
 
 ## Versions
 
+- **1.7.0** : l'arrêt n'a lieu que si la pièce monte encore ; si elle est stable ou redescend,
+  on garde la consigne (option, activée par défaut).
 - **1.6.0** : profil « Paliers » ; lien de téléchargement qui s'ouvre dans un nouvel onglet.
 - **1.5.0** : arrêt retardé, relance après arrêt, poussée maintenue ; journal de données CSV ;
   bouton « Télécharger les données ».

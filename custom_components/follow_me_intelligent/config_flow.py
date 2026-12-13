@@ -27,6 +27,8 @@ from .const import (
     CONF_PUSH_HOLD,
     CONF_STOP_DELAY,
     CONF_STOP_MARGIN,
+    CONF_STOP_RISING,
+    DEFAULT_STOP_RISING,
     DEFAULT_DATALOG,
     DEFAULT_PUSH_HOLD,
     DEFAULT_STOP_DELAY,
@@ -140,6 +142,9 @@ class FollowMeOptionsFlow(OptionsFlow):
                 vol.Required(CONF_RISE_RATE, default=o.get(CONF_RISE_RATE, DEFAULT_RISE_RATE)): _num(0.1, 3, 0.1, "°C/h"),
                 vol.Required(CONF_STOP_MARGIN, default=o.get(CONF_STOP_MARGIN, DEFAULT_STOP_MARGIN)): _num(0.5, 3, 0.1, "°C"),
                 vol.Required(CONF_STOP_DELAY, default=o.get(CONF_STOP_DELAY, DEFAULT_STOP_DELAY)): _num(0, 120, 5, "min"),
+                vol.Required(
+                    CONF_STOP_RISING, default=o.get(CONF_STOP_RISING, DEFAULT_STOP_RISING)
+                ): BooleanSelector(),
                 vol.Required(CONF_PUSH_HOLD, default=o.get(CONF_PUSH_HOLD, DEFAULT_PUSH_HOLD)): _num(0, 120, 5, "min"),
                 vol.Optional(
                     CONF_EXTRA, description={"suggested_value": o.get(CONF_EXTRA, [])}

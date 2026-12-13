@@ -62,3 +62,8 @@ PROFILE_PALIERS = "paliers"
 PALIER_PUSH_BELOW = 1.0     # sous consigne − 1,0 : poussée (consigne − 3)
 PALIER_RELANCE_BELOW = 0.5  # consigne − 1,0 à − 0,6 : consigne − 2
 PALIER_PUSH_EXIT = 0.5      # la poussée est maintenue jusqu'à consigne − 0,5
+
+# --- v1.7 : arrêter seulement si la pièce monte encore -----------------------------
+CONF_STOP_RISING = "stop_only_if_rising"  # sinon on garde la consigne
+DEFAULT_STOP_RISING = True
+STOP_RISE_MIN = 0.3         # °C/h : sous cette tendance, la pièce est jugée stable
