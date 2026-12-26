@@ -14,6 +14,7 @@ from homeassistant.components.climate import HVACMode
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
@@ -43,6 +44,7 @@ from .const import (
     DEFAULT_STOP_DELAY,
     DEFAULT_STOP_MARGIN,
     PUSH_EXIT_MARGIN,
+    MANUAL_STOP_MIN,
     RELANCE_HOLD_MIN,
     DEBOUNCE_S,
     ACC_MIN,
@@ -180,6 +182,9 @@ class FollowMeController:
         self._above_since: datetime | None = None
         self._hold_logged = False  # « stable : on garde la consigne » déjà écrit
 
+        # Bouton « J'ai chaud » : minuterie de l'arrêt forcé (None = inactif)
+        self._manual_unsub: Callable[[], None] | None = None
+
         # Journal de données
         self.extra_entities: list[str] = list(cfg.get(CONF_EXTRA) or [])
         self.datalog: DataLog | None = (
@@ -234,6 +239,7 @@ class FollowMeController:
             unsub()
         self._unsubs.clear()
         self._cancel_debounce()
+        self._cancel_manual_stop()
         await self._store.async_save(self._data())
 
     def _data(self) -> dict[str, Any]:
@@ -423,11 +429,11 @@ class FollowMeController:
         )
         diag["erreur_accumulee"] = round(self.acc, 3)
         diag["derniere_mise_a_jour"] = now.isoformat()
-        diag["regle_active"] = self.rule or "aucune"
+        diag["regle_active"] = self.active_rule or "aucune"
         self.diag = diag
         self._save_later()
         self._recompute_output()
-        self.diag["regle_active"] = self.rule or "aucune"
+        self.diag["regle_active"] = self.active_rule or "aucune"
         self._write_data_row(now)
 
     @callback
@@ -447,6 +453,10 @@ class FollowMeController:
         mode, sp = self._read_climate()
         self.room_temp = t
         self.setpoint = sp
+
+        # L'arrêt forcé n'a de sens qu'en chauffage.
+        if mode is not None and mode != HVACMode.HEAT:
+            self._cancel_manual_stop()
 
         now = dt_util.utcnow()
         self.comfort.sample(now, t, sp, mode == HVACMode.HEAT)
@@ -469,7 +479,9 @@ class FollowMeController:
             value = t - self.bias if apply_bias else t
             self.value_before_rounding = round(value, 2)
             candidate = directional_round(value, sp)
-            if apply_bias and sp is not None and self.paliers:
+            if self._manual_unsub is not None and sp is not None:
+                candidate = int(round(sp)) + 1
+            elif apply_bias and sp is not None and self.paliers:
                 candidate = self._apply_paliers(now, t, sp)
             elif apply_bias and sp is not None:
                 candidate = self._apply_rules(now, t, sp, candidate)
@@ -739,12 +751,51 @@ class FollowMeController:
             "tendance_c_par_h": d.get("tendance_c_par_h"),
             "exterieur": d.get("temperature_exterieure"),
             "etat": d.get("etat"),
-            "regle": self.rule,
+            "regle": self.active_rule,
             "correction": "on" if self.enabled else "off",
             "evenements": " | ".join(self._row_events),
         }
         self._row_events.clear()
         self.datalog.async_write(row)
+
+    # ------------------------------------------------------------------ v1.8 : « J'ai chaud »
+    @property
+    def active_rule(self) -> str:
+        """Règle en cours, arrêt forcé compris ("" = aucune)."""
+        return "arret_manuel" if self._manual_unsub is not None else self.rule
+
+    @callback
+    def _cancel_manual_stop(self) -> None:
+        if self._manual_unsub is not None:
+            self._manual_unsub()
+            self._manual_unsub = None
+
+    @callback
+    def async_manual_stop(self) -> None:
+        """Envoie consigne + 1 pendant MANUAL_STOP_MIN minutes pour arrêter la tête.
+
+        Ensuite, le calcul normal reprend. La Midea reste arrêtée d'elle-même
+        tant qu'elle ne reçoit pas consigne − 2. Un nouvel appui repart à zéro.
+        """
+        mode, sp = self._read_climate()
+        if mode != HVACMode.HEAT or sp is None:
+            raise HomeAssistantError("« J'ai chaud » fonctionne seulement quand la tête est en chauffage.")
+        if self._read_float(self.temp_entity) is None:
+            raise HomeAssistantError("Température de la pièce indisponible : impossible d'arrêter la tête.")
+        self._cancel_manual_stop()
+        if self.rule in ("poussee", "relance"):
+            self._clear_rules()
+        self._manual_unsub = async_call_later(
+            self.hass, MANUAL_STOP_MIN * 60, self._on_manual_stop_end
+        )
+        self._log(f"J'ai chaud : arrêt forcé pendant {MANUAL_STOP_MIN} min")
+        self._recompute_output(force=True)
+
+    @callback
+    def _on_manual_stop_end(self, _now: datetime) -> None:
+        self._manual_unsub = None
+        self._log("Fin de l'arrêt forcé : retour au calcul normal")
+        self._recompute_output(force=True)
 
     # ------------------------------------------------------------------ commandes
     @callback

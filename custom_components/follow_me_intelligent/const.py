@@ -67,3 +67,6 @@ PALIER_PUSH_EXIT = 0.5      # la poussée est maintenue jusqu'à consigne − 0,
 CONF_STOP_RISING = "stop_only_if_rising"  # sinon on garde la consigne
 DEFAULT_STOP_RISING = True
 STOP_RISE_MIN = 0.3         # °C/h : sous cette tendance, la pièce est jugée stable
+
+# --- v1.8 : bouton « J'ai chaud » --------------------------------------------------
+MANUAL_STOP_MIN = 5         # minutes d'envoi de consigne + 1 après un appui

@@ -81,6 +81,7 @@ kp, ki et k_ext.
 | `sensor.…_journal` | dernière décision, en français |
 | `sensor.…_confort_aujourd_hui` / `…_confort_hier` | % du temps de chauffage à ±0,5 °C de la consigne |
 | `switch.…_correction_active` | éteint : envoie la vraie température arrondie |
+| `button.…_j_ai_chaud` | arrête la tête : envoie consigne + 1 pendant 5 minutes, puis reprend le calcul normal ; en Paliers, la tête repart quand la table envoie consigne − 2 |
 | `button.…_remettre_le_biais_a_zero` | oublie la mémoire du biais |
 | `button.…_telecharger_les_donnees` | zip des données de toutes les têtes, avec un lien valide 1 h dans une notification |
 
@@ -94,6 +95,7 @@ sa consigne et son mode de ventilation.
 
 ## Versions
 
+- **1.8.0** : bouton « J'ai chaud » pour forcer l'arrêt de la tête.
 - **1.7.0** : icône de l'intégration ; l'arrêt n'a lieu que si la pièce monte encore ; si elle est stable ou redescend,
   on garde la consigne (option, activée par défaut).
 - **1.6.0** : profil « Paliers » ; lien de téléchargement qui s'ouvre dans un nouvel onglet.
